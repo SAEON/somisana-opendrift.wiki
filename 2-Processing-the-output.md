@@ -1,3 +1,15 @@
+# plot/animate the particle output
+
+There is a basic function for doing a plot or an animation of your raw output. You can edit the relevant section in your config.py file, and then to do the plot/animation:
+
+python /home/gfearon/code/somisana-opendrift/cli.py plot_particles --config_dir <your-config-dir>
+Or to plot the gridded output:
+
+python /home/gfearon/code/somisana-opendrift/cli.py plot_gridded --config_dir <your-config-dir>
+But if you want to personalise your plot more, it's best to do your own thing, perhaps based on the plot_particles() and plot_gridded() functions in opendrift_tools/plotting.py...
+
+# Grid the particle output
+
 It is often desirable to go from the Lagrangian particle output to a Eulerian field which shows the particle density, or maybe surface oil thickness in the case of an oil spill. This repo contains a `grid_particles()` function in `somisana-opendrift/opendrift_tools/postprocess.py`) which can be used for calculating the surface oil thickness, stranded oil concentration, or the particle density (which would be applicable to all types of runs, not just oil spills). 
 
 For example, to compute the particle density at every time-step in the output file, you could call the function from your own python script like this:
@@ -33,11 +45,5 @@ docker run --rm --user root -v <your-config-dir>:/mnt/tmp/config_dir ghcr.io/sae
                 --grid_type density
 ```
 
-There is a basic function for doing a plot or an animation of your raw output. You can edit the relevant section in your config.py file, and then to do the plot/animation:
-
-python /home/gfearon/code/somisana-opendrift/cli.py plot_particles --config_dir <your-config-dir>
-Or to plot the gridded output:
-
-python /home/gfearon/code/somisana-opendrift/cli.py plot_gridded --config_dir <your-config-dir>
-But if you want to personalise your plot more, it's best to do your own thing, perhaps based on the plot_particles() and plot_gridded() functions in opendrift_tools/plotting.py...
+# Plot/animate the gridded output
 
