@@ -1,5 +1,7 @@
 ## plot/animate the particle output
 
+If your model ran successfully, you'll see a `trajectories.nc` file in <your-config-dir>. Probably the first thing you'll want to do is to do a quick plot of the data. OpenDrift have their own handy function for doing that, as elaborated in a few places in their [documentation]( https://opendrift.github.io/gallery/index.html)
+
 There is a basic function for doing a plot or an animation of your raw output. You can edit the relevant section in your config.py file, and then to do the plot/animation:
 
 python /home/gfearon/code/somisana-opendrift/cli.py plot_particles --config_dir <your-config-dir>
