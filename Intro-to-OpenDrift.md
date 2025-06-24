@@ -170,8 +170,8 @@ reader_croco = reader_ROMS_native.Reader('../forcing/croco_sa_west_20241014_00_6
 croco_ref_time = datetime(2000,1,1) # this is specific to the CROCO file we are using
 ocean_time = reader_filename.Dataset.variables['time']
 reader_croco.times=num2date(ocean_time[:], 'seconds since '+str(croco_ref_time))
-reader_croco.start_time = reader_filename.times[0]
-reader_croco.end_time = reader_filename.times[-1]
+reader_croco.start_time = reader_croco.times[0]
+reader_croco.end_time = reader_croco.times[-1]
 o.add_reader(reader_croco)
 
 # read in the ogcm forcing
