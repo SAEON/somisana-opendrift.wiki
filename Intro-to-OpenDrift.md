@@ -168,7 +168,7 @@ o = OceanDrift(loglevel=0)
 reader_croco = reader_ROMS_native.Reader('../forcing/croco_sa_west_20241014_00_6hrly.nc')
 # we need to correct the time in the reader, as native croco files do not contain the reference time
 croco_ref_time = datetime(2000,1,1) # this is specific to the CROCO file we are using
-ocean_time = reader_filename.Dataset.variables['time']
+ocean_time = reader_croco.Dataset.variables['time']
 reader_croco.times=num2date(ocean_time[:], 'seconds since '+str(croco_ref_time))
 reader_croco.start_time = reader_croco.times[0]
 reader_croco.end_time = reader_croco.times[-1]
