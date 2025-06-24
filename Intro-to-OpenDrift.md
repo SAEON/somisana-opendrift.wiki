@@ -144,68 +144,69 @@ cd 03_mercator_gfs
 
 Then copy the same block of code for running with GFS above, and just uncomment the lines related to reading in the Mercator currents. Re-run the model and have a look at the output.
 
-## 5. Using the somisana-opendrift config.py file (Mercator currents and GFS winds)
-
-Our somisana-opendrift repo is really a just wrapper around the official OpenDrift code, with some pre-configured setups and some bespoke postprocessing. At the time of writing, we have three pre-configured setups, which are defined by the three `config_*.py` files located in the `somisana-opendrift/configs` directory. You'll see configuration files for running `oceandrift`, `oil` or `leeway` modules. These refer to modules which you can read up on in the OpenDrift documentation. You'd want to use `oceandrift` for generic ocean + wind drift, while `oil` and `leeway` have specific applications in mind. Each `config_*.py` file contains a namelist of input variables which are parsed to the relevant OpenDrift module, via the relevant function in `somisana-opendrift/opendrift_tools/run.py`. Have a look at the `run.py` file to see how each OpenDrift module gets set up and run.
-
-These `config*.py` files are used as part of our operational workflow to initialise OpenDrift simulations based on our operational CROCO output (run from [here](https://github.com/SAEON/somisana-croco)) as well as all larger scale regional forcing files, but they can be easily modified to run local simulations, as explained below. This is particularly useful for development of the operational code, or for running your own simulations with your own input forcing files. The input namelists provided in the `config_*.py` files are hardly exhaustive, but provide at least some flexibility. Should you want to incorporate more configurable options, you can add them to the `config_*.py` files, and then edit the `run.py` file accordingly to parse the inputs.
-
-Let's use the `config_oceandrift.py` template file to run our own simulation forced by Mercator currents and GFS winds as above. 
-To run an OpenDrift simulation from our repo, you can use one of the `config_*.py` files located in the `somisana-opendrift/configs` directory. For example, to run an oil spill simulation:
-
-```sh
-cd .. # i.e. /home/$USER/OpenDrift_tutorial
-mkdir 04_mercator_gfs
-cd 04_mercator_gfs
-cp <path-to-somisana-opendrift-repo>/configs/config_oceandrift.py config.py # note the file gets renamed to the generic config.py
-```
-
-Then edit the `config.py` file accordingly - particularly things like the paths to the forcing files which will obviously not be relevant for your local run. For this run, just comment out the `croco_files` variable in the `config.py` file, so we can check this solution with what we got with the previous `03_mercator_gfs` run. You'll also want to edit variables like lon_release, lat_release, radius, release_dur, and release_start_time. If you're interested to see how the forcing files are added to your OpenDrift configuration, you can check out `somisana-opendrift/opendrift_tools/preprocess.py`, which is called from the relevant function in `run.py`.
-
-To run the model, you can copy the following python code into a `run_od.py` file:
-
-```python
-from opendrift_tools.run import oceandrift as run_oceandrift # or import oil as run_oil or import leeway as run_leeway
-run_oceandrift(<dir-with-config-file>) # or run_oil or run_leeway
-```
-
-After running the file, you'll see a `trajectories.nc` output file in the same directory as your `config.py` file. To get a quick plot similar to the runs we did above, you can copy this python code into a `plot_od.py` file:
-
-```python
-from opendrift.models.oceandrift import OceanDrift
-o = OceanDrift(loglevel=50)
-o.io_import_file('trajectories.nc')
-o.plot(filename='plot.jpg')
-```
-
-You can compare this output with what you got with `03_mercator_gfs`. It should be almost identical (only the initial location of the particles may be slightly different)
-
-## 6. Using the somisana-opendrift config.py file (CROCO only)
-
-Now let's do the same simulation as above, but we'll force the model with our CROCO output file only, to see the difference the higher resolution ocean model makes.
-
-```sh
-cd .. # i.e. /home/$USER/OpenDrift_tutorial
-mkdir 05_croco
-cd 05_croco
-cp ../04_mercator_gfs/config.py .
-```
-
-Then edit this `config.py` file so that we include only the `croco_sa_west_20241014_00_6hrly.nc` forcing file i.e. comment out the `ogcm_file` and `wind_files` variables, so we're only using the croco currents.
-
-Then run the model and do the plot as above. Compare the output with `01_mercator` to see the effect of the higher resolution CROCO output vs the Mercator currents.
-
-## 7. Using the somisana-opendrift config.py file (CROCO + Mercator + GFS)
+## 7. Using Mercator + CROCO currents and GFS winds
 
 Now let's add in the Mercator and gfs forcing. In fact, adding the Mercator forcing in this example makes no difference, since the particles stay inside our CROCO domain and the CROCO reader(s) are always added before the OGCM reader, so the CROCO forcing always gets priority over the Mercator forcing (go ahead and check for yourself if you like). Let's set up the run in the same way as above:
 
 ```sh
 cd .. # i.e. /home/$USER/OpenDrift_tutorial
-mkdir 06_croco_mercator_gfs
-cd 06_croco_mercator_gfs
-cp ../05_croco/config.py .
+mkdir 04_croco_mercator_gfs
+cd 04_croco_mercator_gfs
 ```
+Then copy this code into a file called `run_od.py`:
 
-Then edit this `config.py` file so that we uncomment all forcing files.
+```python
+from datetime import datetime, timedelta
+from netCDF4 import num2date
+from opendrift.models.oceandrift import OceanDrift
+from opendrift.readers import reader_netCDF_CF_generic, reader_ROMS_native
+import xarray as xr
 
-Then run the model and do the plot as above. Compare the output with `04_mercator_croco` to see the effect of the higher resolution CROCO output vs the Mercator currents for a simulation which includes winds.
+o = OceanDrift(loglevel=0)
+
+reader_croco = reader_ROMS_native.Reader('../forcing/croco_sa_west_20241014_00_6hrly.nc')
+# hacky solution to correct the time, as native croco files do not contain reference time
+croco_ref_time = datetime(2000,1,1) # this is specific to the CROCO file we are using
+ocean_time = reader_filename.Dataset.variables['time']
+reader_filename.times=num2date(ocean_time[:], 'seconds since '+str(croco_ref_time))
+reader_filename.start_time = reader_filename.times[0]
+reader_filename.end_time = reader_filename.times[-1]
+
+reader_croco = set_croco_time(reader_croco,croco_ref_time)
+o.add_reader(reader_croco)
+
+# read in the ogcm forcing
+# (Since we added the CROCO reader first, CROCO currents will be prioritised over MERCATOR currents)
+reader_ogcm = reader_netCDF_CF_generic.Reader('../forcing/MERCATOR_20241014_00.nc')
+o.add_reader(reader_ogcm)
+
+# read in the wind forcing
+# we're opening the file as an xarray dataset before passing to reader_netCDF_CF_generic
+# because of issues with the time conversion inside the reader
+# the file format is designed to be used as an input to CROCO with ONLINE interpolation
+reader_gfs_u = reader_netCDF_CF_generic.Reader(xr.open_dataset('../forcing/GFS_u_20241014_00.nc'))
+o.add_reader(reader_gfs_u)
+reader_gfs_v = reader_netCDF_CF_generic.Reader(xr.open_dataset('../forcing/GFS_v_20241014_00.nc'))
+o.add_reader(reader_gfs_v)
+
+# configure some physical processes
+o.set_config('general:coastline_action', 'stranding') 
+o.disable_vertical_motion()
+
+# seed some particles
+o.seed_elements(lon=18, lat=-34, # wherever you want to release your particles
+                time=datetime(2024,10,14,0,0,0), # when you want to release them 
+                number=5000, # how many you want to release
+                radius=3000, # the standard dev. (m) around the release point
+                wind_drift_factor=0.03 # the fraction of the 10 m wind speed used in advection
+                )
+
+# run the model
+o.run(duration=timedelta(days=5), 
+      time_step=timedelta(minutes=15), 
+      time_step_output=timedelta(minutes=60), 
+      outfile='trajectories.nc') 
+
+# do a plot
+o.plot(filename='plot.jpg')
+```
