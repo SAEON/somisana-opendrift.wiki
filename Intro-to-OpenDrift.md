@@ -1,8 +1,8 @@
 This is a tutorial on how to set up a simple OpenDrift simulation using ocean and atmospheric forcing files which are produced as part of SOMISANA's [operational workflow](https://github.com/SAEON/somisana-croco). Some of the content of this page is taken from [this wiki entry](https://github.com/SAEON/somisana-opendrift/wiki/3.-Run-a-local-simulation), but here we don't try and run any of the SOMISANA's pre-setup OpenDrift configurations.
 
-## Prerequisites
+## 1. Prerequisites
 
-You need to have the `opendrift` mamba (or conda) environment setup as per the [installation instructions]. 
+You need to have the `opendrift` mamba (or conda) environment setup as per the [installation instructions](https://github.com/SAEON/somisana-opendrift/wiki/1.-Installation). 
 
 To try and simplify things for the purposes of this tutorial, some sample ocean and atmospheric forcing files can be downloaded from [here](https://drive.google.com/file/d/1kpv40OwVvNTlrCPxSvQEGaKGN4rGmaIP/view?usp=sharing).
 
@@ -24,7 +24,7 @@ MERCATOR_20241014_00.nc # the global ocean model forecast output run by Mercator
 croco_sa_west_20241014_00_6hrly.nc # a SOMISANA CROCO output file for the sa-west domain, subset in time to reduce file size
 ```
 
-## 2 Using Mercator currents only
+## 2. Using Mercator currents only
 
 Now we're ready to set up a simple OpenDrift simulation. We'll start by setting up a run which only uses the `MERCATOR_20241014_00.nc` ocean currents. This is a global Ocean General Circulation Model (OGCM), with data on a regular lon/lat grid. Let's create a new directory for this purpose:
 
@@ -75,7 +75,7 @@ python run_od.py
 
 If successful, you should see a `trajectories.nc` file i.e. the output from the model and a `plot.jpg` file which depicts where the particles ended up at the end of the run.
 
-## 3.2 Using GFS winds only
+## 3. Using GFS winds only
 
 Now let's see how the particle trajectories change if we set up a simulation which only uses the GFS winds as forcing. In a similar way, we can set up a new directory:
 
@@ -132,7 +132,7 @@ o.plot(filename='plot.jpg')
 
 Then to run the code in the same way as before to see the particle advection due to winds.
 
-## 3.3 Using Mercator currents and GFS winds
+## 4. Using Mercator currents and GFS winds
 
 The see the combined effect of OGCM currents and GFS winds, we can create a new directory as before:
 
@@ -144,7 +144,7 @@ cd 03_mercator_gfs
 
 Then copy the same block of code for running with GFS above, and just uncomment the lines related to reading in the Mercator currents. Re-run the model and have a look at the output.
 
-## 3.4 Using the somisana-opendrift config.py file (Mercator currents and GFS winds)
+## 5. Using the somisana-opendrift config.py file (Mercator currents and GFS winds)
 
 Our somisana-opendrift repo is really a just wrapper around the official OpenDrift code, with some pre-configured setups and some bespoke postprocessing. At the time of writing, we have three pre-configured setups, which are defined by the three `config_*.py` files located in the `somisana-opendrift/configs` directory. You'll see configuration files for running `oceandrift`, `oil` or `leeway` modules. These refer to modules which you can read up on in the OpenDrift documentation. You'd want to use `oceandrift` for generic ocean + wind drift, while `oil` and `leeway` have specific applications in mind. Each `config_*.py` file contains a namelist of input variables which are parsed to the relevant OpenDrift module, via the relevant function in `somisana-opendrift/opendrift_tools/run.py`. Have a look at the `run.py` file to see how each OpenDrift module gets set up and run.
 
@@ -180,7 +180,7 @@ o.plot(filename='plot.jpg')
 
 You can compare this output with what you got with `03_mercator_gfs`. It should be almost identical (only the initial location of the particles may be slightly different)
 
-## 3.5 Using the somisana-opendrift config.py file (CROCO only)
+## 6. Using the somisana-opendrift config.py file (CROCO only)
 
 Now let's do the same simulation as above, but we'll force the model with our CROCO output file only, to see the difference the higher resolution ocean model makes.
 
@@ -195,7 +195,7 @@ Then edit this `config.py` file so that we include only the `croco_sa_west_20241
 
 Then run the model and do the plot as above. Compare the output with `01_mercator` to see the effect of the higher resolution CROCO output vs the Mercator currents.
 
-## 3.6 Using the somisana-opendrift config.py file (CROCO + Mercator + GFS)
+## 7. Using the somisana-opendrift config.py file (CROCO + Mercator + GFS)
 
 Now let's add in the Mercator and gfs forcing. In fact, adding the Mercator forcing in this example makes no difference, since the particles stay inside our CROCO domain and the CROCO reader(s) are always added before the OGCM reader, so the CROCO forcing always gets priority over the Mercator forcing (go ahead and check for yourself if you like). Let's set up the run in the same way as above:
 
