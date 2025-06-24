@@ -1,4 +1,6 @@
-This is a tutorial on how to set up a simple OpenDrift simulation using ocean and atmospheric forcing files which are produced as part of SOMISANA's [operational workflow](https://github.com/SAEON/somisana-croco). To try and simplify things for the purposes of this tutorial, some sample ocean and atmospheric forcing files can be downloaded from [here](https://drive.google.com/file/d/1kpv40OwVvNTlrCPxSvQEGaKGN4rGmaIP/view?usp=sharing).
+This is a tutorial on how to set up a simple OpenDrift simulation using ocean and atmospheric forcing files which are produced as part of SOMISANA's [operational workflow](https://github.com/SAEON/somisana-croco). Some of the content of this page is taken from [this wiki entry](https://github.com/SAEON/somisana-opendrift/wiki/3.-Run-a-local-simulation), but here we don't try and run any of the SOMISANA's pre-setup OpenDrift configurations.
+
+To try and simplify things for the purposes of this tutorial, some sample ocean and atmospheric forcing files can be downloaded from [here](https://drive.google.com/file/d/1kpv40OwVvNTlrCPxSvQEGaKGN4rGmaIP/view?usp=sharing).
 
 As a first step, download the forcing files, create a new local directory for carrying out this tutorial, and copy in the forcing files. Assuming you are working in a Linux environment:
 
