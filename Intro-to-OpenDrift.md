@@ -164,15 +164,14 @@ import xarray as xr
 
 o = OceanDrift(loglevel=0)
 
+# Read in the CROCO forcing
 reader_croco = reader_ROMS_native.Reader('../forcing/croco_sa_west_20241014_00_6hrly.nc')
-# hacky solution to correct the time, as native croco files do not contain reference time
+# we need to correct the time in the reader, as native croco files do not contain the reference time
 croco_ref_time = datetime(2000,1,1) # this is specific to the CROCO file we are using
 ocean_time = reader_filename.Dataset.variables['time']
-reader_filename.times=num2date(ocean_time[:], 'seconds since '+str(croco_ref_time))
-reader_filename.start_time = reader_filename.times[0]
-reader_filename.end_time = reader_filename.times[-1]
-
-reader_croco = set_croco_time(reader_croco,croco_ref_time)
+reader_croco.times=num2date(ocean_time[:], 'seconds since '+str(croco_ref_time))
+reader_croco.start_time = reader_filename.times[0]
+reader_croco.end_time = reader_filename.times[-1]
 o.add_reader(reader_croco)
 
 # read in the ogcm forcing
